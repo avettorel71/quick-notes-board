@@ -345,6 +345,8 @@ export interface QuickNotesBoardSettings {
 	lastSnoozeMinutes: number;
 	/** Ultimi colori scelti per righe e colonne delle tabelle (il più recente per primo). */
 	tableRecentColors: string[];
+	/** Ultima categoria usata dalla Nota rapida. */
+	lastCaptureCategory: string;
 	/** Obiettivi: se false il pulsante nella barra non compare e nulla viene calcolato. */
 	goalsEnabled: boolean;
 	/** Mostra sul pulsante Obiettivi quanti obiettivi giornalieri sono completati (es. 2/4). */
@@ -415,6 +417,7 @@ export const DEFAULT_SETTINGS: QuickNotesBoardSettings = {
 	activityChartShowModified: false,
 	lastSnoozeMinutes: 10,
 	tableRecentColors: [],
+	lastCaptureCategory: "",
 	goalsEnabled: true,
 	goalsShowProgress: true,
 	goalsCelebration: true,

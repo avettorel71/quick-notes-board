@@ -16,7 +16,7 @@ import { DEFAULT_TABLE_COLOR, SUGGESTED_TABLE_COLORS, cellColor, cloneTable, del
 import type { QnbTable } from "./tables";
 
 /** Colora le <option> di un <select> categoria con lo stesso colore configurato per quella categoria. */
-function colorizeCategoryOptions(selectEl: HTMLSelectElement, categories: QnbCategory[]) {
+export function colorizeCategoryOptions(selectEl: HTMLSelectElement, categories: QnbCategory[]) {
 	for (const option of Array.from(selectEl.options)) {
 		const cat = categories.find((c) => c.name === option.value);
 		if (cat) {

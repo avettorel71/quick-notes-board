@@ -293,10 +293,7 @@ export function buildWorkflow(ctx: WorkflowContext): WorkflowBuild {
 	let selBox: HTMLElement | null = null;
 
 	const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
-		const e = doc.createElement(tag);
-		if (cls) e.className = cls;
-		if (text !== undefined) e.textContent = text;
-		return e;
+		return createEl(tag, { cls, text });
 	};
 
 	root.classList.add("qnb-widget-workflow");

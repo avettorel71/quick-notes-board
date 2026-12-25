@@ -1,7 +1,7 @@
 import { ItemView, WorkspaceLeaf, MarkdownRenderer, Menu, setIcon, Notice } from "obsidian";
 import type QuickNotesBoardPlugin from "./main";
 import type { QuickNote } from "./main";
-import { DEFAULT_FONT_SIZE, DEFAULT_FONT_FAMILY, DEFAULT_FONT_COLOR, DEFAULT_BG_COLOR, FONT_FAMILY_CSS, getContrastTextColor } from "./main";
+import { DEFAULT_FONT_SIZE, DEFAULT_FONT_FAMILY, DEFAULT_FONT_COLOR, DEFAULT_BG_COLOR, FONT_FAMILY_CSS, getContrastTextColor, createNoteId } from "./main";
 import { NewNoteModal, LabelsManagerModal, ChangeCategoryModal, FontSizeModal, TrashModal, ArchiveModal, LockPasswordModal, NoteInfoModal, CategoryStatsModal, BoardInfoModal, BoardActivityModal, DueDateModal, AlarmListModal, NoteExplorerModal, BoardStructureModal, LabelAssignModal, TableEditModal } from "./modal";
 import { t } from "./i18n";
 import type { QnbCategory, QnbGroup, QnbNoteIconId } from "./settings";
@@ -1034,39 +1034,15 @@ export class QuickNotesBoardView extends ItemView {
 
 	private openNewNoteModal() {
 		new NewNoteModal(this.app, this.plugin, this.plugin.settings.categories, (title, category, groupId, content) => {
-			void (async () => {
-			const offset = (this.plugin.notes.length % 8) * 24;
-			const note: QuickNote = {
-				id: cryptoRandomId(),
-				title: title || this.tr("view.note.untitled"),
-				category: category || "Generale",
-				groupId: groupId || "",
-				content: content || "",
-				x: 40 + offset,
-				y: 40 + offset,
-				w: this.plugin.settings.defaultNoteWidth,
-				h: this.plugin.settings.defaultNoteHeight,
-				fontSize: DEFAULT_FONT_SIZE,
-				fontFamily: DEFAULT_FONT_FAMILY,
-				fontColor: DEFAULT_FONT_COLOR,
-				bgColor: DEFAULT_BG_COLOR,
-				deleted: false,
-				hidden: false,
-				archived: false,
-				encrypted: false,
-				pinned: false,
-				createdAt: Date.now(),
-				modifiedAt: Date.now(),
-				favorite: false,
-			};
-			this.plugin.notes.push(note);
-			await this.plugin.saveNotes();
-			this.plugin.goalEvent("create");
-			this.plugin.goalEvent("chars", note.content.length);
-			this.refreshVisibilityButtons();
-			this.renderBoard();
-			})();
+			void this.plugin.createNote({ title, category, groupId, content });
 		}).open();
+	}
+
+	/** Ridisegna note e pulsanti di visibilità (es. dopo una nota creata dalla Nota rapida). */
+	refreshNotes() {
+		if (!this.boardEl) return;
+		this.refreshVisibilityButtons();
+		this.renderBoard();
 	}
 
 	// ===== CESTINA/ARCHIVIA DAL PANNELLO INFORMATIVO (inizio) — per togliere la funzione,
@@ -1106,7 +1082,7 @@ export class QuickNotesBoardView extends ItemView {
 	 * qualcosa che ha senso clonare in una copia appena creata. */
 	private async duplicateNote(source: QuickNote) {
 		const copy = JSON.parse(JSON.stringify(source)) as QuickNote;
-		copy.id = cryptoRandomId();
+		copy.id = createNoteId();
 		copy.x = source.x + 24;
 		copy.y = source.y + 24;
 		copy.createdAt = Date.now();
@@ -3289,13 +3265,6 @@ export class QuickNotesBoardView extends ItemView {
 function sanitizeFileName(name: string): string {
 	const cleaned = name.replace(/[\\/:*?"<>|]/g, "-").trim();
 	return cleaned || "Nota senza titolo";
-}
-
-function cryptoRandomId(): string {
-	if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-		return crypto.randomUUID();
-	}
-	return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
 /** Avvolge il testo selezionato in un textarea con prefix/suffix (es. **grassetto**); senza selezione, inserisce i marcatori e posiziona il cursore in mezzo. */

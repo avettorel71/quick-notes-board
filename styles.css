@@ -2777,7 +2777,15 @@ button.qnb-group-menu-btn {
 	opacity: 1;
 }
 .qnb-widget-workflow .qnb-wf-btn.qnb-wf-btn {
-	all: unset;
+	appearance: none;
+	display: inline-block;
+	margin: 0;
+	border: none;
+	box-shadow: none;
+	font-family: inherit;
+	font-weight: 400;
+	min-height: 0;
+	transition: none;
 	box-sizing: border-box;
 	min-width: 20px;
 	height: 20px;
@@ -2801,7 +2809,17 @@ button.qnb-group-menu-btn {
 	padding: 6px 8px 8px;
 }
 .qnb-widget-workflow .qnb-wf-add.qnb-wf-add {
-	all: unset;
+	appearance: none;
+	display: inline-block;
+	margin: 0;
+	height: auto;
+	min-height: 0;
+	box-shadow: none;
+	background: transparent;
+	color: inherit;
+	font-family: inherit;
+	font-weight: 400;
+	transition: none;
 	box-sizing: border-box;
 	padding: 4px 10px;
 	border-radius: 6px;
@@ -2881,3 +2899,7 @@ button.qnb-group-menu-btn {
 .qnb-wf-drag-phase-more { text-align: center; font-size: 0.85em; opacity: 0.8; }
 .qnb-wf-drag-list { display: grid; gap: 6px; align-items: start; }
 .qnb-wf-drag-stack { box-sizing: border-box; padding-bottom: 4px; }
+
+/* ===== Nota rapida ===== */
+.qnb-capture-text { display: block; width: 100%; box-sizing: border-box; resize: vertical; margin-bottom: 8px; }
+.qnb-capture-labels { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }

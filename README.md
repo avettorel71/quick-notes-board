@@ -24,30 +24,31 @@ Customizable **sounds** for dozens of actions and smooth **window animations** r
 2. [Opening and closing the board](#opening-and-closing-the-board)
 3. [The toolbar](#the-toolbar)
 4. [Quick notes](#quick-notes)
-5. [Customizing note action icons](#customizing-note-action-icons)
-6. [Text formatting](#text-formatting)
-7. [Categories](#categories)
-8. [Groups and subgroups](#groups-and-subgroups)
-9. [Labels](#labels)
-10. [Board Activity](#board-activity)
-11. [Goals](#goals)
-12. [Alarms and reminders](#alarms-and-reminders)
-13. [Note widgets](#note-widgets)
-14. [Note Explorer](#note-explorer)
-15. [Board Structure diagram](#board-structure-diagram)
-16. [Trash](#trash)
-17. [Archive](#archive)
-18. [Password lock (encryption)](#password-lock-encryption)
-19. [Board appearance](#board-appearance)
-20. [Data file compression](#data-file-compression)
-21. [Sound effects](#sound-effects)
-22. [Language](#language)
-23. [What's new after an update](#whats-new-after-an-update)
-24. [Data file format](#data-file-format)
-25. [Screenshots](#screenshots)
-26. [Version history](#version-history)
-27. [Support the project](#support-the-project)
-28. [Development](#development)
+5. [Capture from anywhere](#capture-from-anywhere)
+6. [Customizing note action icons](#customizing-note-action-icons)
+7. [Text formatting](#text-formatting)
+8. [Categories](#categories)
+9. [Groups and subgroups](#groups-and-subgroups)
+10. [Labels](#labels)
+11. [Board Activity](#board-activity)
+12. [Goals](#goals)
+13. [Alarms and reminders](#alarms-and-reminders)
+14. [Note widgets](#note-widgets)
+15. [Note Explorer](#note-explorer)
+16. [Board Structure diagram](#board-structure-diagram)
+17. [Trash](#trash)
+18. [Archive](#archive)
+19. [Password lock (encryption)](#password-lock-encryption)
+20. [Board appearance](#board-appearance)
+21. [Data file compression](#data-file-compression)
+22. [Sound effects](#sound-effects)
+23. [Language](#language)
+24. [What's new after an update](#whats-new-after-an-update)
+25. [Data file format](#data-file-format)
+26. [Screenshots](#screenshots)
+27. [Version history](#version-history)
+28. [Support the project](#support-the-project)
+29. [Development](#development)
 
 ---
 
@@ -144,6 +145,39 @@ Each note is a small draggable card with:
 **Compact icons** *(optional, from settings)*: when enabled, action icons stay hidden until you hover over the note, edit it, or drag it — for a cleaner look with many notes on the board. While hidden, the icon row also collapses to no width, so the title gets that space back and shows more of itself instead of staying cut short next to empty room; hovering smoothly brings the icons back and the title yields space to them again. Can be turned off at any time.
 
 **Footer bar**: a thin strip at the bottom of a note, above the resize handles, appears whenever the note has at least one label assigned, showing its colored dots left-aligned. Designed to be extensible for future small additions.
+
+---
+
+## Capture from anywhere
+
+You do not need to open the board to write something down. Two tools turn a passing thought, or a passage of one of your Obsidian notes, into a quick note.
+
+### Quick capture
+
+While you work anywhere in Obsidian, run **Quick Notes Board: Quick capture** from the command palette. A small window opens; write, press **Ctrl + Enter** (**Cmd + Enter** on Mac), and you are back where you were, with a message telling you the category the note went to.
+
+- **Give it a keyboard shortcut** (recommended): open **Settings → Hotkeys**, search for *Quick capture* and press the keys you like, for example `Ctrl+Shift+Q`. No shortcut is set in advance, so it cannot clash with yours.
+- **Title and text**: you can fill in both or only one. With an empty title, the first line of the text becomes the title. **Enter** in the title field saves too.
+- **Category**: the one you used last time is already selected.
+- **Labels**: click one or more [labels](#labels) to assign them right away.
+- **Alarm**: turn the toggle on and, after saving, the [alarm panel](#alarms-and-reminders) of the new note opens.
+- **Esc** closes the window without saving.
+- The board can be open or closed. A note captured here is like any other: it counts for your [goals](#goals) and activity.
+
+*Example*: you are writing the minutes of a meeting and remember to call a supplier. Shortcut, type "Call the supplier", Ctrl + Enter, and go on with the minutes.
+
+### Send selection to the board
+
+Select some text in one of your Obsidian notes, right-click and choose **Send to Quick Notes Board**. The Quick capture window opens already filled in:
+
+- the **title** comes from the first line of the selection (without Markdown symbols, shortened if very long);
+- the **text** is your selection, followed by a link back to the note it comes from, such as `↩ [[Meeting 22 December]]`.
+
+Check it, change what you like and save. Your original note is not modified. On the board, click the link to go back to where the text came from.
+
+- The right-click entry appears in notes in editing mode (Live Preview or Source). The same action is available as the command **Quick Notes Board: Send selection to the board**, which can have its own shortcut.
+
+*Example*: in the minutes you read "send the manuals by January". Select it, **Send to Quick Notes Board**, switch on **Alarm**, and you have a reminder that still knows which meeting it came from.
 
 ---
 
@@ -760,6 +794,12 @@ If [data compression](#data-file-compression) is enabled, the file instead start
 ---
 
 ## Version history
+
+### 1.2.0
+
+- New: **Quick capture**: a command (you can give it a keyboard shortcut) that creates a quick note from anywhere in Obsidian, with title, text, category (the last one used), labels and, if you want, an alarm, without opening the board.
+- New: **Send to Quick Notes Board**: select text in an Obsidian note and right-click to turn it into a quick note, with a link back to the note it comes from.
+- Fix: code-quality corrections requested by the Obsidian plugin review (how the Workflow widget creates its elements and how its buttons are styled). Nothing changes in how the plugin works.
 
 ### 1.1.9
 

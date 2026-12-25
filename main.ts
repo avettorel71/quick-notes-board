@@ -1,4 +1,6 @@
 import { Plugin, WorkspaceLeaf, normalizePath, Notice } from "obsidian";
+import type { Editor, MarkdownFileInfo, Menu } from "obsidian";
+import { QuickCaptureModal } from "./capture";
 import { MissedRemindersModal, AlarmRingModal, WhatsNewModal, addRepeatInterval, computeNextSchedule, isWeekendDate } from "./modal";
 import { currentChangelog, pendingChangelog } from "./changelog";
 import { WidgetManager, WIDGET_BLOCK_NAME } from "./widgets";
@@ -423,6 +425,34 @@ export default class QuickNotesBoardPlugin extends Plugin {
 		});
 
 		this.addCommand({
+			id: "quick-capture",
+			name: this.tr("command.capture"),
+			callback: () => new QuickCaptureModal(this.app, this).open(),
+		});
+
+		// "Invia alla board": dal menu del tasto destro sul testo selezionato, o da comando.
+		this.addCommand({
+			id: "send-selection",
+			name: this.tr("command.sendSelection"),
+			editorCheckCallback: (checking, editor, ctx) => {
+				if (!editor.somethingSelected()) return false;
+				if (!checking) this.sendSelectionToBoard(editor, ctx);
+				return true;
+			},
+		});
+		this.registerEvent(
+			this.app.workspace.on("editor-menu", (menu: Menu, editor: Editor, info: MarkdownFileInfo) => {
+				if (!editor.somethingSelected()) return;
+				menu.addItem((item) =>
+					item
+						.setTitle(this.tr("menu.sendSelection"))
+						.setIcon("layout-dashboard")
+						.onClick(() => this.sendSelectionToBoard(editor, info))
+				);
+			})
+		);
+
+		this.addCommand({
 			id: "show-whats-new",
 			name: this.tr("command.whatsNew"),
 			callback: () => this.openWhatsNew(),
@@ -445,6 +475,59 @@ export default class QuickNotesBoardPlugin extends Plugin {
 		// allarme, invece di poter apparire con fino a mezzo minuto di scarto tra loro.
 		this.checkDueReminders();
 		this.registerInterval(window.setInterval(() => this.checkDueReminders(), 5000));
+	}
+
+	/** Apre la Nota rapida con il testo selezionato e il collegamento alla nota di provenienza. */
+	private sendSelectionToBoard(editor: Editor, info: MarkdownFileInfo) {
+		const link = info.file ? this.app.fileManager.generateMarkdownLink(info.file, "") : "";
+		new QuickCaptureModal(this.app, this, editor.getSelection(), link).open();
+	}
+
+	/** Crea una quick note con l'aspetto predefinito, la salva e aggiorna le board aperte.
+	 * È l'unico punto in cui nasce una nota nuova (finestra "Nuova nota" e Nota rapida). */
+	async createNote(fields: { title: string; category: string; groupId?: string; content: string; labelIds?: string[] }): Promise<QuickNote> {
+		const offset = (this.notes.length % 8) * 24;
+		const labelIds = fields.labelIds ?? [];
+		const now = Date.now();
+		const note: QuickNote = {
+			id: createNoteId(),
+			title: fields.title || this.tr("view.note.untitled"),
+			category: fields.category || "Generale",
+			groupId: fields.groupId || "",
+			content: fields.content,
+			labelIds: labelIds.length > 0 ? labelIds : undefined,
+			x: 40 + offset,
+			y: 40 + offset,
+			w: this.settings.defaultNoteWidth,
+			h: this.settings.defaultNoteHeight,
+			fontSize: DEFAULT_FONT_SIZE,
+			fontFamily: DEFAULT_FONT_FAMILY,
+			fontColor: DEFAULT_FONT_COLOR,
+			bgColor: DEFAULT_BG_COLOR,
+			deleted: false,
+			hidden: false,
+			archived: false,
+			encrypted: false,
+			pinned: false,
+			createdAt: now,
+			modifiedAt: now,
+			favorite: false,
+		};
+		this.notes.push(note);
+		await this.saveNotes();
+		this.goalEvent("create");
+		this.goalEvent("chars", note.content.length);
+		for (const id of labelIds) this.goalEvent("label", 1, id);
+		this.refreshOpenNotes();
+		return note;
+	}
+
+	/** Ridisegna le note delle board aperte, senza ricostruire la barra degli strumenti. */
+	refreshOpenNotes() {
+		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_QNB)) {
+			// Una scheda non ancora caricata da Obsidian non è la vista vera: si disegnerà da sé.
+			if (leaf.view instanceof QuickNotesBoardView) leaf.view.refreshNotes();
+		}
 	}
 
 	/** Dopo un aggiornamento apre, una sola volta, le novità delle versioni non ancora viste.
@@ -2414,4 +2497,12 @@ export default class QuickNotesBoardPlugin extends Plugin {
 
 		return parts.join("\n");
 	}
+}
+
+/** Identificativo di una quick note. */
+export function createNoteId(): string {
+	if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+		return crypto.randomUUID();
+	}
+	return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
